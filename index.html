@@ -1,0 +1,1151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear Maisha 💗 — From Raiyan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-color: #fdf5f8;
+      --text-main: #2c3e50;
+      --text-crimson: #c02657;
+      --text-muted: #6e6e6e;
+      --accent-red: #d11a3f;
+      --accent-red-dark: #b81d4c;
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --panel-border: rgba(209, 26, 63, 0.16);
+      --ground-line: #18181b;
+    }
+
+    body.theme-white {
+      --bg-color: #ffffff;
+      --text-main: #2c3e50;
+      --text-muted: #71717a;
+      --panel-bg: rgba(255, 255, 255, 0.96);
+      --panel-border: rgba(209, 26, 63, 0.14);
+      --ground-line: #27272a;
+    }
+
+    body.theme-cream {
+      --bg-color: #fffaf5;
+      --text-main: #3e322e;
+      --text-muted: #7c6d67;
+      --panel-bg: rgba(255, 253, 250, 0.96);
+      --panel-border: rgba(209, 26, 63, 0.16);
+      --ground-line: #292524;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
+      transition: background-color 0.4s ease, color 0.4s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #canvasStage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+    }
+
+    #loveCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Clickable Seed Trigger & Label directly above/below the canvas heart */
+    #seedHint {
+      position: fixed;
+      left: 50%;
+      top: calc(50% + 48px);
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(209, 26, 63, 0.22);
+      border-radius: 999px;
+      padding: 0.42rem 1rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--accent-red);
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(209, 26, 63, 0.14);
+      animation: hintPulse 2s ease-in-out infinite;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #seedHint.hidden-hint {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.92; }
+      50% { transform: translateX(-50%) translateY(-4px); opacity: 1; }
+    }
+
+    /* Foreground layout */
+    #storyOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #storyOverlay.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-column {
+      padding: 4.2rem 1.25rem 0.75rem;
+      max-width: 560px;
+    }
+
+    @media (min-width: 768px) {
+      .letter-column {
+        padding: 4.5rem 2rem 1rem 4.8vw;
+        width: 52vw;
+        max-width: 620px;
+      }
+    }
+
+    #letterBox {
+      font-size: clamp(0.84rem, 1.35vw, 1.08rem);
+      line-height: 1.62;
+      color: #b84a6e;
+      font-weight: 400;
+      white-space: pre-wrap;
+      text-shadow: 0 1px 12px rgba(253, 245, 248, 0.92);
+    }
+
+    .cursor-underscore {
+      display: inline-block;
+      color: var(--accent-red-dark);
+      font-weight: 700;
+      margin-left: 2px;
+      animation: blinkCursor 0.85s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    #responseArea {
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    #responseArea.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Full-width bottom live counter bar */
+    #counterBlock {
+      width: 100%;
+      padding: 0.65rem 1.25rem 1.15rem;
+      background: linear-gradient(to top, rgba(253, 245, 248, 0.96) 65%, rgba(253, 245, 248, 0));
+      pointer-events: auto;
+    }
+
+    @media (min-width: 768px) {
+      #counterBlock {
+        padding: 0.75rem 2.5rem 1.4rem 4.8vw;
+      }
+    }
+
+    .counter-heading {
+      font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+      font-weight: 400;
+    }
+
+    .counter-name {
+      color: var(--accent-red-dark);
+      font-weight: 600;
+    }
+
+    .counter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.65rem 1.35rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .counter-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.25rem;
+    }
+
+    .counter-num {
+      font-size: clamp(1.75rem, 4.4vw, 3.35rem);
+      font-weight: 500;
+      color: var(--accent-red-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .counter-unit {
+      font-size: clamp(0.88rem, 1.5vw, 1.25rem);
+      color: var(--accent-red-dark);
+      font-weight: 400;
+    }
+
+    .icon-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      box-shadow: 0 6px 16px -4px rgba(209, 26, 63, 0.2);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    #customizeDrawer {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transform: translateX(calc(100% + 1.5rem));
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #customizeDrawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-input {
+      background: rgba(255, 255, 255, 0.92);
+      color: #2c3e50;
+      border: 1px solid rgba(209, 26, 63, 0.22);
+    }
+  </style>
+</head>
+<body class="theme-pink">
+  <!-- Full-Viewport Canvas Stage -->
+  <div id="canvasStage">
+    <canvas id="loveCanvas"></canvas>
+  </div>
+
+  <!-- Interactive Seed Label Trigger -->
+  <button id="seedHint" type="button">Click the heart</button>
+
+  <!-- Top-Right Glass Controls -->
+  <div class="fixed top-3.5 right-3.5 z-30 flex items-center gap-2">
+    <button
+      id="musicToggleBtn"
+      type="button"
+      class="icon-btn px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shadow-sm cursor-pointer"
+      aria-label="Toggle music"
+    >
+      <span id="musicIcon">🔇</span>
+      <span class="hidden sm:inline" id="musicText">Music</span>
+    </button>
+
+    <button
+      id="openDrawerBtn"
+      type="button"
+      class="icon-btn px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer"
+      aria-label="Open Customize Drawer"
+    >
+      <span>⚙️</span>
+      <span>Customize</span>
+    </button>
+  </div>
+
+  <!-- Foreground Story Overlay -->
+  <section id="storyOverlay" aria-live="polite">
+    <div class="letter-column">
+      <div id="letterBox"></div>
+
+      <div id="responseArea" class="hidden flex-wrap items-center gap-2.5 mt-4">
+        <button
+          id="yesBtn"
+          type="button"
+          class="px-4 py-2 rounded-full bg-gradient-to-r from-[#d11a3f] to-[#ff477e] text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-95 active:scale-95 transition cursor-pointer"
+        >
+          Yes, I will! 💖
+        </button>
+        <button
+          id="thinkBtn"
+          type="button"
+          class="px-4 py-2 rounded-full bg-white/85 border border-pink-300 text-[#c02657] text-xs sm:text-sm font-medium shadow-sm hover:bg-pink-50 active:scale-95 transition cursor-pointer"
+        >
+          Let me think... 🙈
+        </button>
+        <button
+          id="replayInlineBtn"
+          type="button"
+          class="px-3 py-2 rounded-full bg-white/80 border border-pink-200 text-[#6e6e6e] text-xs font-medium hover:text-[#d11a3f] active:scale-95 transition cursor-pointer"
+        >
+          ↺ Replay
+        </button>
+      </div>
+
+      <p id="responseFeedback" class="hidden mt-3 text-sm font-semibold text-[#b81d4c]"></p>
+    </div>
+
+    <div id="counterBlock">
+      <p id="counterHeading" class="counter-heading"></p>
+      <div class="counter-row">
+        <span class="counter-item"><span id="cDays" class="counter-num">0</span><span id="uDays" class="counter-unit">Days</span></span>
+        <span class="counter-item"><span id="cHours" class="counter-num">00</span><span id="uHours" class="counter-unit">Hours</span></span>
+        <span class="counter-item"><span id="cMins" class="counter-num">00</span><span id="uMins" class="counter-unit">Minutes</span></span>
+        <span class="counter-item"><span id="cSecs" class="counter-num">00</span><span id="uSecs" class="counter-unit">Seconds</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customize Drawer -->
+  <aside
+    id="customizeDrawer"
+    class="fixed top-16 right-3.5 z-40 w-[min(92vw,350px)] max-h-[82vh] overflow-y-auto rounded-2xl shadow-2xl p-5"
+    aria-label="Customize Love Tree"
+  >
+    <div class="flex items-center justify-between pb-3 mb-4 border-b border-pink-200/50">
+      <div>
+        <h2 class="text-sm font-bold text-[#d11a3f]">Customize Love Tree</h2>
+        <p class="text-[11px] opacity-70">Edit names, date, language &amp; replay</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="w-7 h-7 rounded-full hover:bg-pink-500/10 flex items-center justify-center text-sm cursor-pointer">✕</button>
+    </div>
+
+    <div class="space-y-3.5 text-xs">
+      <div>
+        <label class="block font-semibold mb-1.5 opacity-85">Language / ভাষা</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="langEnBtn" type="button" class="py-2 rounded-xl border border-pink-300 bg-[#d11a3f] text-white font-semibold cursor-pointer">English</button>
+          <button id="langBnBtn" type="button" class="py-2 rounded-xl border border-pink-300 bg-white/85 text-[#2c3e50] font-semibold cursor-pointer">বাংলা</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="herNameInput" class="block font-semibold mb-1 opacity-85">Her Name</label>
+          <input id="herNameInput" type="text" class="drawer-input w-full px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400" />
+        </div>
+        <div>
+          <label for="hisNameInput" class="block font-semibold mb-1 opacity-85">His Name</label>
+          <input id="hisNameInput" type="text" class="drawer-input w-full px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400" />
+        </div>
+      </div>
+
+      <div>
+        <label for="startDateInput" class="block font-semibold mb-1 opacity-85">Start Date &amp; Time</label>
+        <input id="startDateInput" type="datetime-local" class="drawer-input w-full px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400" />
+      </div>
+
+      <div>
+        <label for="themeSelect" class="block font-semibold mb-1 opacity-85">Background Theme</label>
+        <select id="themeSelect" class="drawer-input w-full px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400">
+          <option value="theme-pink">Blush Pink (#fdf5f8)</option>
+          <option value="theme-white">Pure White (#ffffff)</option>
+          <option value="theme-cream">Warm Cream (#fffaf5)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="letterInput" class="block font-semibold mb-1 opacity-85">Custom Message</label>
+        <textarea id="letterInput" rows="7" class="drawer-input w-full px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 leading-relaxed resize-none"></textarea>
+      </div>
+
+      <button id="saveReplayBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#d11a3f] to-[#b81d4c] text-white font-semibold shadow-md hover:opacity-95 active:scale-95 transition cursor-pointer">
+        Save &amp; Replay
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const EXACT_LETTER_EN = `Dear Maisha, 💗
+
+I don't know how to explain my feelings perfectly, but one thing I know is that you are becoming someone really special to me.
+
+I don't want to make any promises I can't keep. I just want a chance to know you better, make you smile, and create some beautiful memories together.
+
+So today, I want to ask you something from my heart...
+
+Maisha, would you like to give Raiyan a chance? Will you be mine? 🌷
+
+With lots of care,
+Raiyan ❤️`;
+
+      const BN_PRESET = {
+        hint: "হার্টে ট্যাপ করো",
+        yes: "হ্যাঁ, আমি রাজি! 💖",
+        think: "একটু ভেবে দেখি... 🙈",
+        replay: "↺ আবার দেখো",
+        saveReplay: "সেভ ও রিপ্লে",
+        days: "দিন",
+        hours: "ঘণ্টা",
+        mins: "মিনিট",
+        secs: "সেকেন্ড",
+        yesMsg: (his) => `ইয়া!! তুমি ${his}-কে পৃথিবীর সবচেয়ে খুশি মানুষ বানিয়ে দিলে! 💖`,
+        thinkMsg: (her, his) => `যতটা সময় লাগে নাও, ${her} 🌷 ${his} এখানেই আছে।`,
+        letter: (her, his) => `প্রিয় ${her}, 💗
+
+আমার অনুভূতিগুলো ঠিক কীভাবে বোঝাব জানি না, তবে একটা কথা জানি—তুমি আমার কাছে খুব বিশেষ হয়ে উঠছ।
+
+না রাখার মতো কোনো প্রতিশ্রুতি দিতে চাই না। শুধু তোমাকে আরও ভালোভাবে জানার, হাসানোর আর সুন্দর কিছু স্মৃতি বানানোর একটা সুযোগ চাই।
+
+তাই আজ মন থেকেই একটা কথা জানতে চাই...
+
+${her}, ${his}-কে কি একটা সুযোগ দেবে? আমার হবে? 🌷
+
+অনেক ভালোবাসা ও যত্নে,
+${his} ❤️`
+      };
+
+      const config = {
+        lang: "en",
+        herName: "Maisha",
+        hisName: "Raiyan",
+        startDate: "2026-11-04T00:00:00",
+        letter: EXACT_LETTER_EN,
+        theme: "theme-pink"
+      };
+
+      const canvasStage = document.getElementById("canvasStage");
+      const canvas = document.getElementById("loveCanvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      const seedHint = document.getElementById("seedHint");
+      const storyOverlay = document.getElementById("storyOverlay");
+      const letterBox = document.getElementById("letterBox");
+      const responseArea = document.getElementById("responseArea");
+      const yesBtn = document.getElementById("yesBtn");
+      const thinkBtn = document.getElementById("thinkBtn");
+      const replayInlineBtn = document.getElementById("replayInlineBtn");
+      const responseFeedback = document.getElementById("responseFeedback");
+      const counterHeading = document.getElementById("counterHeading");
+      const cDays = document.getElementById("cDays");
+      const cHours = document.getElementById("cHours");
+      const cMins = document.getElementById("cMins");
+      const cSecs = document.getElementById("cSecs");
+      const uDays = document.getElementById("uDays");
+      const uHours = document.getElementById("uHours");
+      const uMins = document.getElementById("uMins");
+      const uSecs = document.getElementById("uSecs");
+
+      const musicToggleBtn = document.getElementById("musicToggleBtn");
+      const musicIcon = document.getElementById("musicIcon");
+      const musicText = document.getElementById("musicText");
+      const openDrawerBtn = document.getElementById("openDrawerBtn");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+      const customizeDrawer = document.getElementById("customizeDrawer");
+      const langEnBtn = document.getElementById("langEnBtn");
+      const langBnBtn = document.getElementById("langBnBtn");
+      const herNameInput = document.getElementById("herNameInput");
+      const hisNameInput = document.getElementById("hisNameInput");
+      const startDateInput = document.getElementById("startDateInput");
+      const themeSelect = document.getElementById("themeSelect");
+      const letterInput = document.getElementById("letterInput");
+      const saveReplayBtn = document.getElementById("saveReplayBtn");
+
+      const LEAF_COLORS = [
+        "#ff007f",
+        "#ff2e63",
+        "#ff6b9d",
+        "#ff7b54",
+        "#ffa502",
+        "#ffe600",
+        "#e6005c"
+      ];
+
+      let vw = Math.max(window.innerWidth || 0, 360);
+      let vh = Math.max(window.innerHeight || 0, 640);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let isMobile = vw < 768;
+
+      let phase = "idle";
+      let time = 0;
+      let seedY = vh * 0.5;
+      let seedScale = 1;
+      let growProgress = 0;
+      let bloomProgress = 0;
+      let slideProgress = 0;
+
+      let branches = [];
+      let leaves = [];
+      let petals = [];
+      let confetti = [];
+      let rafId = null;
+
+      function syncCanvasSize() {
+        try {
+          if (!canvas || !ctx) return;
+          const rect = canvasStage ? canvasStage.getBoundingClientRect() : null;
+          const rawW = rect && rect.width ? rect.width : window.innerWidth;
+          const rawH = rect && rect.height ? rect.height : window.innerHeight;
+          vw = Math.max(Math.floor(rawW || 0), 360);
+          vh = Math.max(Math.floor(rawH || 0), 640);
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          isMobile = vw < 768;
+
+          canvas.width = Math.floor(vw * dpr);
+          canvas.height = Math.floor(vh * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          buildTreeStructure();
+          if (phase === "idle") seedY = vh * 0.5;
+        } catch (err) {
+          // Keep safe fallback dimensions
+        }
+      }
+
+      function buildTreeStructure() {
+        branches = [];
+        leaves = [];
+
+        const trunkHeight = Math.min(vh * (isMobile ? 0.25 : 0.34), isMobile ? 190 : 280);
+        const baseWidth = isMobile ? 26 : 42;
+        const canopyCenterY = -trunkHeight * 1.38;
+        const scale = Math.min(vw, vh) * (isMobile ? 0.022 : 0.033);
+        const maxCanopyRadiusX = 16.5 * scale;
+        const maxCanopyRadiusY = 14.5 * scale;
+
+        function addBranch(x1, y1, angle, length, width, depth, delay, curve) {
+          const x2 = x1 + Math.cos(angle) * length;
+          const y2 = y1 + Math.sin(angle) * length;
+          const midX = (x1 + x2) / 2 + Math.cos(angle + Math.PI / 2) * curve;
+          const midY = (y1 + y2) / 2 + Math.sin(angle + Math.PI / 2) * curve;
+
+          branches.push({ x1, y1, midX, midY, x2, y2, width, depth, delay });
+
+          if (depth > 0) {
+            const subLen = length * (0.62 + Math.random() * 0.08);
+            const subW = Math.max(5, width * 0.66);
+            const spread = 0.44 + (depth === 3 ? 0.12 : 0.04);
+            const nextDepth = depth - 1;
+
+            const leftAngle = Math.max(-Math.PI * 0.85, angle - spread);
+            const rightAngle = Math.min(-Math.PI * 0.15, angle + spread);
+
+            const lx = x2 + Math.cos(leftAngle) * subLen;
+            const ly = y2 + Math.sin(leftAngle) * subLen;
+            if (Math.abs(lx) < maxCanopyRadiusX * 0.78 && ly > canopyCenterY - maxCanopyRadiusY * 0.72) {
+              addBranch(x2, y2, leftAngle, subLen, subW, nextDepth, delay + 0.11, (Math.random() - 0.5) * 14);
+            }
+
+            const rx = x2 + Math.cos(rightAngle) * subLen;
+            const ry = y2 + Math.sin(rightAngle) * subLen;
+            if (Math.abs(rx) < maxCanopyRadiusX * 0.78 && ry > canopyCenterY - maxCanopyRadiusY * 0.72) {
+              addBranch(x2, y2, rightAngle, subLen, subW, nextDepth, delay + 0.11, (Math.random() - 0.5) * 14);
+            }
+          }
+        }
+
+        addBranch(0, 0, -Math.PI / 2, trunkHeight, baseWidth, 3, 0, isMobile ? -6 : -10);
+
+        const totalLeaves = isMobile ? 1200 : 1850;
+        for (let i = 0; i < totalLeaves; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const r = Math.pow(Math.random(), 0.34);
+          const hx = 16 * Math.pow(Math.sin(t), 3) * r;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * r;
+
+          leaves.push({
+            x: hx * scale,
+            y: canopyCenterY + hy * scale,
+            size: (isMobile ? 16 : 22) + Math.random() * (isMobile ? 16 : 24),
+            color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
+            delay: Math.random() * 0.85,
+            rot: (Math.random() - 0.5) * 1.0,
+            swayPhase: Math.random() * Math.PI * 2,
+            currentScale: phase === "idle" ? 0 : 1
+          });
+        }
+      }
+
+      function drawHeart(x, y, size, color, alpha, rot) {
+        if (!ctx) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        const s = size * 0.5;
+        ctx.moveTo(0, s * 0.42);
+        ctx.bezierCurveTo(0, -s * 0.48, -s, -s * 0.48, -s, s * 0.25);
+        ctx.bezierCurveTo(-s, s * 0.9, 0, s * 1.25, 0, s * 1.62);
+        ctx.bezierCurveTo(0, s * 1.25, s, s * 0.9, s, s * 0.25);
+        ctx.bezierCurveTo(s, -s * 0.48, 0, -s * 0.48, 0, s * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function getTreeOrigin() {
+        const groundY = vh - (isMobile ? 96 : 118);
+        const startX = vw * 0.5;
+        const targetX = isMobile ? vw * 0.68 : vw * 0.75;
+        const ease = 1 - Math.pow(1 - slideProgress, 3);
+        return {
+          x: startX + (targetX - startX) * ease,
+          y: groundY
+        };
+      }
+
+      function spawnPetal(originX, originY) {
+        const randLeaf = leaves[Math.floor(Math.random() * leaves.length)];
+        if (!randLeaf) return;
+        const upperDrift = Math.random() < 0.55;
+        petals.push({
+          x: upperDrift ? Math.random() * vw : originX + randLeaf.x,
+          y: upperDrift ? -20 - Math.random() * 70 : originY + randLeaf.y,
+          vx: -0.75 - Math.random() * 1.15,
+          vy: 1.0 + Math.random() * 1.45,
+          size: 12 + Math.random() * 14,
+          color: randLeaf.color,
+          alpha: 0.92,
+          rot: (Math.random() - 0.5) * 0.95,
+          rotSpeed: (Math.random() - 0.5) * 0.045,
+          sway: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnConfettiBurst() {
+        const originX = vw * (isMobile ? 0.45 : 0.28);
+        const originY = vh * 0.55;
+        for (let i = 0; i < 95; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3.5 + Math.random() * 9.5;
+          confetti.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.5,
+            size: 8 + Math.random() * 10,
+            color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
+            alpha: 1,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.22,
+            isHeart: Math.random() > 0.25
+          });
+        }
+      }
+
+      function strokePartialQuad(x1, y1, mx, my, x2, y2, t) {
+        if (!ctx) return;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        const steps = 18;
+        const limit = Math.max(1, Math.floor(steps * t));
+        for (let i = 1; i <= limit; i++) {
+          const u = i / steps;
+          if (u > t) break;
+          const inv = 1 - u;
+          const px = inv * inv * x1 + 2 * inv * u * mx + u * u * x2;
+          const py = inv * inv * y1 + 2 * inv * u * my + u * u * y2;
+          ctx.lineTo(px, py);
+        }
+        if (t >= 1) ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function triggerSeedDrop() {
+        if (phase !== "idle") return;
+        seedHint.classList.add("hidden-hint");
+        ensureMusicAutoStarted();
+        phase = "drop";
+        seedY = vh * 0.5;
+        seedScale = 1;
+        growProgress = 0;
+        bloomProgress = 0;
+        slideProgress = 0;
+        leaves.forEach((lf) => (lf.currentScale = 0));
+      }
+
+      canvas.addEventListener("pointerdown", triggerSeedDrop);
+      canvas.addEventListener("click", triggerSeedDrop);
+      seedHint.addEventListener("click", triggerSeedDrop);
+
+      function animate() {
+        try {
+          if (!ctx) return;
+          time += 0.016;
+          ctx.clearRect(0, 0, vw, vh);
+
+          const groundY = vh - (isMobile ? 96 : 118);
+          const origin = getTreeOrigin();
+
+          if (phase !== "idle") {
+            seedHint.classList.add("hidden-hint");
+            ctx.save();
+            ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--ground-line").trim();
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY + 1);
+            ctx.lineTo(vw, groundY + 1);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (phase === "idle") {
+            const pulse = 1 + Math.sin(time * 4.5) * 0.12;
+            const cx = vw * 0.5;
+            const cy = vh * 0.5 - 16;
+
+            // Soft glowing halo around the seed so it is immediately unmistakable
+            const glow = ctx.createRadialGradient(cx, cy + 12, 4, cx, cy + 12, 56 * pulse);
+            glow.addColorStop(0, "rgba(209, 26, 63, 0.28)");
+            glow.addColorStop(1, "rgba(209, 26, 63, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(cx, cy + 12, 56 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            drawHeart(cx, cy, 42 * pulse, "#d11a3f", 1, 0);
+          }
+
+          if (phase === "drop") {
+            seedY += 10;
+            seedScale = Math.max(0.45, seedScale - 0.015);
+            drawHeart(vw * 0.5, seedY, 42 * seedScale, "#d11a3f", 1, 0);
+            if (seedY >= groundY - 6) phase = "grow";
+          }
+
+          if (phase === "grow" || phase === "bloom" || phase === "slide" || phase === "done") {
+            if (phase === "grow") {
+              growProgress += 0.02;
+              if (growProgress >= 1.2) phase = "bloom";
+            } else if (phase === "bloom") {
+              growProgress = Math.min(1.65, growProgress + 0.012);
+              bloomProgress += 0.025;
+              if (bloomProgress >= 1.6) phase = "slide";
+            } else if (phase === "slide") {
+              slideProgress += 0.026;
+              if (slideProgress >= 1) {
+                slideProgress = 1;
+                phase = "done";
+                revealStoryAndTypewriter();
+              }
+            }
+
+            ctx.save();
+            ctx.translate(origin.x, origin.y);
+
+            branches.forEach((b) => {
+              const localT = Math.max(0, Math.min(1, (growProgress - b.delay) / 0.45));
+              if (localT <= 0) return;
+              ctx.strokeStyle = b.depth >= 2 ? "#008070" : "#009985";
+              ctx.lineWidth = b.width;
+              ctx.lineCap = "round";
+              strokePartialQuad(b.x1, b.y1, b.midX, b.midY, b.x2, b.y2, localT);
+            });
+
+            if (phase === "bloom" || phase === "slide" || phase === "done") {
+              const swayGlobal = Math.sin(time * 1.4) * 2.5;
+              leaves.forEach((lf) => {
+                const target = Math.max(0, Math.min(1, (bloomProgress - lf.delay) / 0.35));
+                lf.currentScale += (target - lf.currentScale) * 0.18;
+                if (lf.currentScale < 0.03) return;
+                const lx = lf.x + swayGlobal + Math.sin(time * 1.8 + lf.swayPhase) * 1.6;
+                const ly = lf.y + Math.cos(time * 1.3 + lf.swayPhase) * 1.2;
+                drawHeart(lx, ly, lf.size * lf.currentScale, lf.color, 0.96, lf.rot);
+              });
+            }
+
+            ctx.restore();
+
+            if ((phase === "slide" || phase === "done") && petals.length < 180) {
+              const spawnCount = Math.random() < 0.55 ? 2 : 1;
+              for (let s = 0; s < spawnCount; s++) spawnPetal(origin.x, origin.y);
+            }
+          }
+
+          for (let i = petals.length - 1; i >= 0; i--) {
+            const p = petals[i];
+            p.x += p.vx + Math.sin(time * 2.1 + p.sway) * 0.7;
+            p.y += p.vy;
+            p.rot += p.rotSpeed;
+            p.alpha -= 0.002;
+            if (p.alpha <= 0 || p.y > vh + 30) {
+              petals.splice(i, 1);
+              continue;
+            }
+            drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rot);
+          }
+
+          for (let i = confetti.length - 1; i >= 0; i--) {
+            const c = confetti[i];
+            c.vy += 0.22;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rot += c.rotSpeed;
+            c.alpha -= 0.011;
+            if (c.alpha <= 0) {
+              confetti.splice(i, 1);
+              continue;
+            }
+            if (c.isHeart) {
+              drawHeart(c.x, c.y, c.size, c.color, c.alpha, c.rot);
+            } else {
+              ctx.save();
+              ctx.translate(c.x, c.y);
+              ctx.rotate(c.rot);
+              ctx.globalAlpha = c.alpha;
+              ctx.fillStyle = c.color;
+              ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.55);
+              ctx.restore();
+            }
+          }
+        } catch (err) {
+          // Safe canvas guard
+        }
+
+        rafId = requestAnimationFrame(animate);
+      }
+
+      let typeTimer = null;
+      let typeRunId = 0;
+
+      function applyLanguageLabels() {
+        const isBn = config.lang === "bn";
+        seedHint.textContent = isBn ? BN_PRESET.hint : "Click the heart";
+        yesBtn.textContent = isBn ? BN_PRESET.yes : "Yes, I will! 💖";
+        thinkBtn.textContent = isBn ? BN_PRESET.think : "Let me think... 🙈";
+        replayInlineBtn.textContent = isBn ? BN_PRESET.replay : "↺ Replay";
+        saveReplayBtn.textContent = isBn ? BN_PRESET.saveReplay : "Save & Replay";
+        uDays.textContent = isBn ? BN_PRESET.days : "Days";
+        uHours.textContent = isBn ? BN_PRESET.hours : "Hours";
+        uMins.textContent = isBn ? BN_PRESET.mins : "Minutes";
+        uSecs.textContent = isBn ? BN_PRESET.secs : "Seconds";
+
+        langEnBtn.className = isBn
+          ? "py-2 rounded-xl border border-pink-300 bg-white/85 text-[#2c3e50] font-semibold cursor-pointer"
+          : "py-2 rounded-xl border border-pink-300 bg-[#d11a3f] text-white font-semibold cursor-pointer";
+        langBnBtn.className = isBn
+          ? "py-2 rounded-xl border border-pink-300 bg-[#d11a3f] text-white font-semibold cursor-pointer"
+          : "py-2 rounded-xl border border-pink-300 bg-white/85 text-[#2c3e50] font-semibold cursor-pointer";
+
+        updateCounterHeading();
+      }
+
+      function startTypewriter() {
+        clearTimeout(typeTimer);
+        const runId = ++typeRunId;
+        const text = config.letter;
+        let idx = 0;
+        responseArea.classList.add("hidden");
+        responseArea.classList.remove("show");
+        responseFeedback.classList.add("hidden");
+        letterBox.innerHTML = '<span class="cursor-underscore">_</span>';
+
+        function step() {
+          if (runId !== typeRunId) return;
+          if (idx <= text.length) {
+            letterBox.textContent = text.slice(0, idx);
+            const cursor = document.createElement("span");
+            cursor.className = "cursor-underscore";
+            cursor.textContent = "_";
+            letterBox.appendChild(cursor);
+            idx++;
+            typeTimer = setTimeout(step, 24);
+          } else {
+            responseArea.classList.remove("hidden");
+            responseArea.classList.add("flex");
+            requestAnimationFrame(() => responseArea.classList.add("show"));
+          }
+        }
+        typeTimer = setTimeout(step, 180);
+      }
+
+      function revealStoryAndTypewriter() {
+        updateCounterHeading();
+        storyOverlay.classList.add("visible");
+        startTypewriter();
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      function updateCounterHeading() {
+        if (config.lang === "bn") {
+          counterHeading.innerHTML = `<span class="counter-name">${escapeHtml(config.hisName)}</span> এবং <span class="counter-name">${escapeHtml(config.herName)}</span> একসাথে আছেন`;
+        } else {
+          counterHeading.innerHTML = `<span class="counter-name">${escapeHtml(config.hisName)}</span> and <span class="counter-name">${escapeHtml(config.herName)}</span> together for`;
+        }
+      }
+
+      function updateLiveCounters() {
+        const now = new Date();
+        const start = new Date(config.startDate);
+        const diffMs = Math.max(0, now.getTime() - (isNaN(start.getTime()) ? now.getTime() : start.getTime()));
+        const totalSec = Math.floor(diffMs / 1000);
+
+        cDays.textContent = String(Math.floor(totalSec / 86400));
+        cHours.textContent = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+        cMins.textContent = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        cSecs.textContent = String(totalSec % 60).padStart(2, "0");
+      }
+
+      setInterval(updateLiveCounters, 1000);
+
+      yesBtn.addEventListener("click", () => {
+        spawnConfettiBurst();
+        setTimeout(spawnConfettiBurst, 400);
+        responseFeedback.textContent = config.lang === "bn"
+          ? BN_PRESET.yesMsg(config.hisName)
+          : `Yay!! You just made ${config.hisName} the happiest person! 💖`;
+        responseFeedback.classList.remove("hidden");
+      });
+
+      thinkBtn.addEventListener("click", () => {
+        responseFeedback.textContent = config.lang === "bn"
+          ? BN_PRESET.thinkMsg(config.herName, config.hisName)
+          : `Take all the time you need, ${config.herName} 🌷 ${config.hisName} will be right here.`;
+        responseFeedback.classList.remove("hidden");
+      });
+
+      replayInlineBtn.addEventListener("click", () => replayAll());
+
+      let audioCtx = null;
+      let musicInterval = null;
+      let isMusicOn = false;
+      let autoMusicAttempted = false;
+
+      const CHORD_PROGRESSION = [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 329.63]
+      ];
+      let chordIndex = 0;
+
+      function playSoftLovePad() {
+        try {
+          if (!audioCtx || !isMusicOn) return;
+          const chord = CHORD_PROGRESSION[chordIndex % CHORD_PROGRESSION.length];
+          chordIndex++;
+          const now = audioCtx.currentTime;
+
+          const padOsc = audioCtx.createOscillator();
+          const padGain = audioCtx.createGain();
+          const padFilter = audioCtx.createBiquadFilter();
+          padOsc.type = "sine";
+          padOsc.frequency.setValueAtTime(chord[0] * 0.5, now);
+          padFilter.type = "lowpass";
+          padFilter.frequency.setValueAtTime(520, now);
+
+          padGain.gain.setValueAtTime(0.0001, now);
+          padGain.gain.exponentialRampToValueAtTime(0.022, now + 1.1);
+          padGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.3);
+
+          padOsc.connect(padFilter);
+          padFilter.connect(padGain);
+          padGain.connect(audioCtx.destination);
+          padOsc.start(now);
+          padOsc.stop(now + 4.4);
+
+          chord.forEach((freq, idx) => {
+            const noteTime = now + idx * 0.58;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = idx % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, noteTime);
+
+            gain.gain.setValueAtTime(0.0001, noteTime);
+            gain.gain.exponentialRampToValueAtTime(0.028, noteTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, noteTime + 2.8);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(noteTime);
+            osc.stop(noteTime + 2.9);
+          });
+        } catch (err) {
+          // Safe audio guard
+        }
+      }
+
+      async function enableRomanticMusic() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") await audioCtx.resume();
+          clearInterval(musicInterval);
+          isMusicOn = true;
+          playSoftLovePad();
+          musicInterval = setInterval(playSoftLovePad, 3400);
+          musicIcon.textContent = "🎵";
+          musicText.textContent = "On";
+        } catch (err) {
+          isMusicOn = false;
+          musicIcon.textContent = "🔇";
+          musicText.textContent = "Music";
+        }
+      }
+
+      function ensureMusicAutoStarted() {
+        if (autoMusicAttempted || isMusicOn) return;
+        autoMusicAttempted = true;
+        enableRomanticMusic();
+      }
+
+      musicToggleBtn.addEventListener("click", async () => {
+        if (isMusicOn) {
+          isMusicOn = false;
+          clearInterval(musicInterval);
+          musicIcon.textContent = "🔇";
+          musicText.textContent = "Music";
+          return;
+        }
+        autoMusicAttempted = true;
+        await enableRomanticMusic();
+      });
+
+      function syncDrawerFromConfig() {
+        herNameInput.value = config.herName;
+        hisNameInput.value = config.hisName;
+        startDateInput.value = config.startDate;
+        themeSelect.value = config.theme;
+        letterInput.value = config.letter;
+      }
+
+      function applyTheme() {
+        document.body.classList.remove("theme-pink", "theme-white", "theme-cream");
+        document.body.classList.add(config.theme);
+      }
+
+      function replayAll() {
+        clearTimeout(typeTimer);
+        storyOverlay.classList.remove("visible");
+        responseArea.classList.add("hidden");
+        responseArea.classList.remove("show");
+        responseFeedback.classList.add("hidden");
+        letterBox.innerHTML = "";
+        seedHint.classList.remove("hidden-hint");
+
+        phase = "idle";
+        seedY = vh * 0.5;
+        seedScale = 1;
+        growProgress = 0;
+        bloomProgress = 0;
+        slideProgress = 0;
+        petals = [];
+        leaves.forEach((lf) => (lf.currentScale = 0));
+
+        applyLanguageLabels();
+        updateLiveCounters();
+      }
+
+      langEnBtn.addEventListener("click", () => {
+        config.lang = "en";
+        const her = herNameInput.value.trim() || config.herName;
+        const his = hisNameInput.value.trim() || config.hisName;
+        config.letter = EXACT_LETTER_EN.replace(/Maisha/g, her).replace(/Raiyan/g, his);
+        letterInput.value = config.letter;
+        applyLanguageLabels();
+      });
+
+      langBnBtn.addEventListener("click", () => {
+        config.lang = "bn";
+        const her = herNameInput.value.trim() || config.herName;
+        const his = hisNameInput.value.trim() || config.hisName;
+        config.letter = BN_PRESET.letter(her, his);
+        letterInput.value = config.letter;
+        applyLanguageLabels();
+      });
+
+      openDrawerBtn.addEventListener("click", () => {
+        syncDrawerFromConfig();
+        customizeDrawer.classList.add("open");
+      });
+
+      closeDrawerBtn.addEventListener("click", () => {
+        customizeDrawer.classList.remove("open");
+      });
+
+      saveReplayBtn.addEventListener("click", () => {
+        config.herName = herNameInput.value.trim() || "Maisha";
+        config.hisName = hisNameInput.value.trim() || "Raiyan";
+        if (startDateInput.value) config.startDate = startDateInput.value;
+        config.theme = themeSelect.value;
+        config.letter = letterInput.value.trim() || EXACT_LETTER_EN;
+
+        applyTheme();
+        customizeDrawer.classList.remove("open");
+        replayAll();
+      });
+
+      if (typeof ResizeObserver !== "undefined" && canvasStage) {
+        try {
+          new ResizeObserver(() => syncCanvasSize()).observe(canvasStage);
+        } catch (err) {
+          // Fallback to window resize
+        }
+      }
+      window.addEventListener("resize", syncCanvasSize);
+
+      function init() {
+        applyTheme();
+        applyLanguageLabels();
+        syncDrawerFromConfig();
+        updateLiveCounters();
+        syncCanvasSize();
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === "complete" || document.readyState === "interactive") {
+        init();
+      } else {
+        window.addEventListener("DOMContentLoaded", init, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
